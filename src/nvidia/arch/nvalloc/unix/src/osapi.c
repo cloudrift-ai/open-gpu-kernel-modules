@@ -3535,16 +3535,26 @@ NV_STATUS NV_API_CALL rm_is_supported_device(
     }
 
     rmStatus = halmgrGetHalForGpu(pHalMgr, pmc_boot_0, pmc_boot_42, &myHalPublicID);
+    nv_printf(NV_DBG_ERRORS,
+        "DBG: pmc_boot_0=0x%08x pmc_boot_1=0x%08x pmc_boot_42=0x%08x rmStatus=%d\n",
+        pmc_boot_0, pmc_boot_1, pmc_boot_42, rmStatus);
 
     if (rmStatus != NV_OK)
     {
         NvBool bIsFirmwareCapable;
 
+        nv_printf(NV_DBG_ERRORS,
+            "DBG: gpumgrIsDeviceRmFirmwareCapable: pmc_boot_42=0x%08x, vgpu=%d, is_soc_display=%d\n",
+            pmc_boot_42, FLD_TEST_DRF(_PMC,_BOOT_1,_VGPU,_VF, pmc_boot_1),
+            NV_IS_SOC_DISPLAY_DEVICE(pNv));
         bIsFirmwareCapable = gpumgrIsDeviceRmFirmwareCapable(pmc_boot_42,
                                                              FLD_TEST_DRF(_PMC, _BOOT_1, _VGPU, _VF, pmc_boot_1),
                                                              NV_IS_SOC_DISPLAY_DEVICE(pNv),
                                                              NULL,
                                                              NV_FALSE /* bIsTccOrMcdm */);
+        nv_printf(NV_DBG_ERRORS,
+            "DBG: gpumgrIsDeviceRmFirmwareCapable -> %d\n", (int)bIsFirmwareCapable);
+
         if (!bIsFirmwareCapable)
         {
             if (hypervisorIsVgxHyper())
